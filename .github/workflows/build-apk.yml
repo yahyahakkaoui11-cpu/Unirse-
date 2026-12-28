@@ -16,7 +16,7 @@ jobs:
       - name: Unzip madar-app.zip
         run: |
           unzip -o madar-app.zip
-          ls -la madar-app
+          test -f madar-app/package.json
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v5
@@ -35,7 +35,8 @@ jobs:
           npm_config_legacy_peer_deps: "true"
         run: |
           npm install
-          npx expo install expo@^58.0.0 react-native-worklets --fix
+          npx expo install expo@^58.0.0 --fix
+          npx expo install react-native-worklets
           sed -i "s/react-native-reanimated\/plugin/react-native-worklets\/plugin/g" babel.config.js
 
       - name: Generate Android project
@@ -46,10 +47,11 @@ jobs:
         working-directory: madar-app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: madar-app-apk
           path: madar-app/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
