@@ -31,8 +31,10 @@ jobs:
 
       - name: Install dependencies
         working-directory: madar-app
+        env:
+          npm_config_legacy_peer_deps: "true"
         run: |
-          npm install --legacy-peer-deps
+          npm install
           npx expo install expo@^58.0.0 --fix
 
       - name: Generate Android project
