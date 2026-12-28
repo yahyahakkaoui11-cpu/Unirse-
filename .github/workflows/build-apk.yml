@@ -13,6 +13,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - name: Unzip madar-app.zip
+        run: |
+          unzip -o madar-app.zip
+          ls -la madar-app
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v5
         with:
@@ -24,24 +29,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Verify package.json exists
-        run: |
-          if [ ! -f package.json ]; then
-            echo "ERROR: package.json not found in repository root!"
-            ls -la
-            exit 1
-          fi
-
       - name: Install dependencies
+        working-directory: madar-app
         run: |
           npm install --legacy-peer-deps
           npx expo install expo@^58.0.0 --fix
 
       - name: Generate Android project
+        working-directory: madar-app
         run: npx expo prebuild --platform android --clean --non-interactive
 
       - name: Build APK
-        working-directory: android
+        working-directory: madar-app/android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
@@ -50,4 +49,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: madar-app-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: madar-app/android/app/build/outputs/apk/release/app-release.apk
