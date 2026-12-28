@@ -36,7 +36,7 @@ jobs:
         run: |
           npm install
           npx expo install expo@^58.0.0 --fix
-          npx expo install react-native-worklets
+          npx expo install react-native-worklets expo-linking expo-constants
           sed -i "s/react-native-reanimated\/plugin/react-native-worklets\/plugin/g" babel.config.js
 
       - name: Generate Android project
